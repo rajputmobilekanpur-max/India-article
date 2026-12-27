@@ -54,7 +54,7 @@ function renderPublicItems(items, targetId, emptyText) {
   target.innerHTML = items.map(item => {
     const kind = targetId === "latestNews" ? "news" : "articles";
     const date = item.publishedAt && item.publishedAt.toDate ? item.publishedAt.toDate().toLocaleDateString("hi-IN") : "India Article";
-    const photo = item.imageUrl ? '<img src="' + safeText(item.imageUrl) + '" alt="' + safeText(item.imageCaption || item.title) + '" style="width:100%;height:100%;object-fit:cover">' : 'INDIA ARTICLE';
+    const photo = (item.imageData || item.imageUrl) ? '<img src="' + safeText(item.imageData || item.imageUrl) + '" alt="' + safeText(item.imageCaption || item.title) + '" style="width:100%;height:100%;object-fit:cover">' : 'INDIA ARTICLE';height:100%;object-fit:cover">' : 'INDIA ARTICLE';
     return '<article class="story"><a href="article.html?kind=' + kind + '&id=' + encodeURIComponent(item.id) + '"><div class="thumb">' + photo + '</div><div class="storybody"><span class="category">' + safeText(item.category || "समाचार") + '</span><h3>' + safeText(item.title) + '</h3><p>' + safeText(item.summary || "") + '</p><div class="meta">' + safeText(date) + ' · पूरा पढ़ें →</div></div></a></article>';
   }).join("");
 }
