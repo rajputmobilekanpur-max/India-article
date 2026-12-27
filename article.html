@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10233f"><title>खबर पढ़ें | India Article</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#172235;font-family:system-ui,-apple-system,"Noto Sans Devanagari",Arial,sans-serif;line-height:1.75}.top{background:#10233f;color:white;padding:18px 0}.wrap{width:min(900px,calc(100% - 28px));margin:auto}.brand{font-weight:850;font-size:23px}.brand small{display:block;font-size:12px;color:#d6e0ed;font-weight:400}.back{display:inline-block;margin:20px 0;color:#a9541b;font-weight:700;text-decoration:none}.paper{background:#fff;border:1px solid #e4eaf1;border-radius:16px;padding:clamp(18px,4vw,38px);margin-bottom:35px}.category{color:#b65d1b;font-size:13px;font-weight:800}.title{font-size:clamp(27px,5vw,40px);line-height:1.3;color:#10233f;margin:10px 0}.meta{color:#7a8798;font-size:13px}.cover{width:100%;max-height:480px;object-fit:cover;border-radius:12px;margin:22px 0 5px}.caption{font-size:12px;color:#778397;margin:0 0 20px}.summary{font-size:18px;color:#4b5b70;font-weight:600;border-left:4px solid #ed8b32;padding-left:14px;margin:22px 0}.body{white-space:pre-wrap;font-size:17px;line-height:1.95;overflow-wrap:anywhere}.share{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}.share a{background:#10233f;color:white;padding:10px 15px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:700}.share a.whatsapp{background:#168451}.error{padding:25px;text-align:center;color:#6b7788;background:#fff;border-radius:12px}
+</style></head><body><header class="top"><div class="wrap"><div class="brand">INDIA ARTICLE<small>खबरें भी, विचार भी, हर आवाज़ को मंच।</small></div></div></header>
+<main class="wrap"><a class="back" href="index.html">← होमपेज पर वापस जाएँ</a><article id="story" class="paper"><div class="error">खबर लोड हो रही है…</div></article></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyB1_W7-xyqHLeoylcc8y72323uBUHBpqEE",authDomain:"india-article-prod.firebaseapp.com",projectId:"india-article-prod",storageBucket:"india-article-prod.firebasestorage.app",messagingSenderId:"705995326214",appId:"1:705995326214:web:0dd9735a40c8338abbd487",measurementId:"G-2DC2YE2XN8"};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore(),root=document.getElementById("story");
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+(async()=>{const q=new URLSearchParams(location.search),kind=q.get("kind"),id=q.get("id");
+if(!["news","articles"].includes(kind)||!id){root.innerHTML='<div class="error">यह लिंक सही नहीं है।</div>';return;}
+try{const doc=await db.collection(kind).doc(id).get();if(!doc.exists||doc.data().status!=="published"){root.innerHTML='<div class="error">यह सामग्री उपलब्ध नहीं है।</div>';return;}
+const v=doc.data(),date=v.publishedAt&&v.publishedAt.toDate?v.publishedAt.toDate().toLocaleDateString("hi-IN",{day:"numeric",month:"long",year:"numeric"}):"India Article";
+document.title=esc(v.title)+" | India Article";
+const shareUrl=location.href,shareText=encodeURIComponent(v.title+" — "+shareUrl);
+root.innerHTML='<div class="category">'+esc(v.category||"समाचार")+'</div><h1 class="title">'+esc(v.title)+'</h1><div class="meta">India Article · '+esc(date)+'</div>'+(v.imageUrl?'<img class="cover" src="'+esc(v.imageUrl)+'" alt="'+esc(v.imageCaption||v.title)+'">':'')+(v.imageCaption?'<p class="caption">'+esc(v.imageCaption)+'</p>':'')+(v.summary?'<p class="summary">'+esc(v.summary)+'</p>':'')+'<div class="body">'+esc(v.body)+'</div><div class="share"><a class="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text='+shareText+'">WhatsApp पर शेयर करें</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shareUrl)+'">Facebook पर शेयर करें</a></div>';
+}catch(e){root.innerHTML='<div class="error">खबर लोड नहीं हो सकी। कृपया इंटरनेट कनेक्शन जाँचें।</div>';console.error(e);}
+})();
+</script></body></html>
