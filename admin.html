@@ -14,6 +14,9 @@
 <label class="field">शीर्षक<input id="title" maxlength="180" required></label>
 <label class="field">संक्षिप्त विवरण<textarea id="summary" maxlength="500" rows="3"></textarea></label>
 <label class="field">पूरा समाचार / लेख<textarea id="body" required></textarea></label>
+<label class="field">मुख्य फोटो (JPG, PNG या WebP · अधिकतम 5 MB)<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<div id="imagePreview" class="muted" style="margin:8px 0 14px">फोटो चुनने पर Preview यहाँ दिखेगा।</div>
+<label class="field">फोटो का कैप्शन<input id="imageCaption" maxlength="180" placeholder="फोटो के बारे में संक्षिप्त जानकारी"></label>
 <label class="field">स्थिति<select id="status"><option value="draft">Draft — केवल Admin</option><option value="published">Publish — सभी के लिए</option></select></label>
 <button class="btn" type="submit" id="saveBtn">Save करें</button><button class="btn alt" type="button" id="cancelEdit">नया लेख</button>
 <div id="saveStatus" class="status" role="status"></div></form></section>
@@ -48,24 +51,43 @@ auth.onAuthStateChanged(async user=>{
 });
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();showStatus("loginStatus","Login हो रहा है…");try{const cred=await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);if(cred.user.uid!==ADMIN_UID){await auth.signOut();throw new Error("यह UID अधिकृत Admin UID से मेल नहीं खाता।");}showStatus("loginStatus","Login सफल।");}catch(err){showStatus("loginStatus","Login नहीं हुआ: "+(err.message||"कृपया Email और Password जाँचें।"),true);}});
 $("logoutBtn").addEventListener("click",()=>auth.signOut());
-function resetForm() {editing=null;$("contentForm").reset();$("formHeading").textContent="नई सामग्री जोड़ें";$("saveBtn").textContent="Save करें";showStatus("saveStatus","");}
+function resetForm() {editing=null;currentImageUrl="";$("contentForm").reset();$("imagePreview").textContent="फोटो चुनने पर Preview यहाँ दिखेगा।";$("formHeading").textContent="नई सामग्री जोड़ें";$("saveBtn").textContent="Save करें";showStatus("saveStatus","");}
 $("cancelEdit").addEventListener("click",resetForm);
+let currentImageUrl = "";
+$("imageFile").addEventListener("change",()=>{
+ const file=$("imageFile").files[0];const box=$("imagePreview");
+ if(!file){box.textContent=currentImageUrl?"मौजूदा फोटो सुरक्षित है।":"फोटो चुना नहीं गया।";return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){$("imageFile").value="";box.textContent="कृपया JPG, PNG या WebP फोटो चुनें (5 MB तक)।";return;}
+ const url=URL.createObjectURL(file);box.innerHTML='<img src="'+url+'" alt="Photo preview" style="max-width:100%;max-height:220px;border-radius:10px;display:block">';
+});
+async function uploadSelectedImage(){
+ const file=$("imageFile").files[0];if(!file)return currentImageUrl;
+ const token=await auth.currentUser.getIdToken();
+ const fd=new FormData();fd.append("file",file);fd.append("caption",$("imageCaption").value.trim());
+ const response=await fetch("/api/upload",{method:"POST",headers:{Authorization:"Bearer "+token},body:fd});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||"फोटो अपलोड नहीं हो सका।");
+ return result.url;
+}
 $("contentForm").addEventListener("submit",async e=>{
  e.preventDefault();const user=auth.currentUser;if(!user||user.uid!==ADMIN_UID){showStatus("saveStatus","Admin login आवश्यक है।",true);return;}
- const kind=$("kind").value;const data={type:kind,category:$("category").value.trim(),title:$("title").value.trim(),summary:$("summary").value.trim(),body:$("body").value.trim(),status:$("status").value,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.uid};
+ const kind=$("kind").value;const data={type:kind,category:$("category").value.trim(),title:$("title").value.trim(),summary:$("summary").value.trim(),body:$("body").value.trim(),status:$("status").value,imageUrl:currentImageUrl,imageCaption:$("imageCaption").value.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.uid};
  if(!data.title||!data.body){showStatus("saveStatus","शीर्षक और पूरा लेख भरें।",true);return;}
  try{
+  $("saveBtn").disabled=true;$("saveBtn").textContent="सेव हो रहा है…";
+  data.imageUrl=await uploadSelectedImage();
   if(editing){if(editing.kind!==kind){await db.collection(editing.kind).doc(editing.id).delete();data.createdAt=firebase.firestore.FieldValue.serverTimestamp();if(data.status==="published")data.publishedAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection(kind).add(data);}else{if(data.status==="published"&&!editing.wasPublished)data.publishedAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection(kind).doc(editing.id).update(data);}}
   else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();if(data.status==="published")data.publishedAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection(kind).add(data);}
-  showStatus("saveStatus","सामग्री सुरक्षित हो गई।");resetForm();loadItems();
+  showStatus("saveStatus","सामग्री और फोटो सुरक्षित हो गए।");resetForm();loadItems();
  }catch(err){showStatus("saveStatus","Save नहीं हुआ: "+err.message,true);}
+ finally{$("saveBtn").disabled=false;$("saveBtn").textContent=editing?"Changes Save करें":"Save करें";}
 });
 async function loadItems(){
  const target=$("contentList");target.textContent="लोड हो रहा है…";
  try{const [n,a]=await Promise.all([db.collection("news").get(),db.collection("articles").get()]);const all=[...n.docs.map(d=>({id:d.id,kind:"news",...d.data()})),...a.docs.map(d=>({id:d.id,kind:"articles",...d.data()}))];all.sort((x,y)=>{const tx=x.updatedAt&&x.updatedAt.toMillis?x.updatedAt.toMillis():0;const ty=y.updatedAt&&y.updatedAt.toMillis?y.updatedAt.toMillis():0;return ty-tx;});
  if(!all.length){target.textContent="अभी कोई सामग्री नहीं है।";return;}
  target.innerHTML=all.map((v,i)=>'<article class="item"><h3>'+esc(v.title)+'</h3><p>'+esc(v.kind==="news"?"News":"Article")+' · '+esc(v.category)+' · '+esc(v.status==="published"?"Published":"Draft")+'</p><p>'+esc(v.summary)+'</p><button class="btn alt" type="button" data-edit="'+i+'">Edit</button><button class="btn danger" type="button" data-delete="'+i+'">Delete</button></article>').join("");
- target.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{const v=all[Number(b.dataset.edit)];editing={id:v.id,kind:v.kind,wasPublished:v.status==="published"};$("kind").value=v.kind;$("category").value=v.category||"";$("title").value=v.title||"";$("summary").value=v.summary||"";$("body").value=v.body||"";$("status").value=v.status||"draft";$("formHeading").textContent="सामग्री एडिट करें";$("saveBtn").textContent="Changes Save करें";window.scrollTo({top:0,behavior:"smooth"});}));
+ target.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{const v=all[Number(b.dataset.edit)];editing={id:v.id,kind:v.kind,wasPublished:v.status==="published"};$("kind").value=v.kind;$("category").value=v.category||"";$("title").value=v.title||"";$("summary").value=v.summary||"";$("body").value=v.body||"";$("status").value=v.status||"draft";currentImageUrl=v.imageUrl||"";$("imageCaption").value=v.imageCaption||"";$("imagePreview").innerHTML=currentImageUrl?'<img src="'+esc(currentImageUrl)+'" alt="Current photo" style="max-width:100%;max-height:220px;border-radius:10px;display:block">':"फोटो चुने जाने पर Preview यहाँ दिखेगा।";$("formHeading").textContent="सामग्री एडिट करें";$("saveBtn").textContent="Changes Save करें";window.scrollTo({top:0,behavior:"smooth"});}));
  target.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",async()=>{const v=all[Number(b.dataset.delete)];if(!confirm("क्या आप यह सामग्री Delete करना चाहते हैं?"))return;try{await db.collection(v.kind).doc(v.id).delete();loadItems();}catch(err){alert("Delete नहीं हुआ: "+err.message);}}));
  }catch(err){target.textContent="सामग्री लोड नहीं हुई: "+err.message;}
 }
