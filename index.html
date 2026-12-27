@@ -51,7 +51,12 @@ function renderPublicItems(items, targetId, emptyText) {
   const target = document.getElementById(targetId);
   if (!target) return;
   if (!items.length) { target.innerHTML = '<div class="empty">' + emptyText + '</div>'; return; }
-  target.innerHTML = items.map(item => '<article class="story"><div class="thumb">INDIA ARTICLE</div><div class="storybody"><span class="category">' + safeText(item.category || "समाचार") + '</span><h3>' + safeText(item.title) + '</h3><p>' + safeText(item.summary || "") + '</p><div class="meta">' + safeText(item.publishedAt && item.publishedAt.toDate ? item.publishedAt.toDate().toLocaleDateString("hi-IN") : "India Article") + '</div>' + (item.body ? '<details style="margin-top:10px"><summary style="cursor:pointer;color:#b65d1b;font-size:13px;font-weight:700">पूरा पढ़ें</summary><p style="white-space:pre-wrap;margin-top:10px">' + safeText(item.body) + '</p></details>' : '') + '</div></article>').join("");
+  target.innerHTML = items.map(item => {
+    const kind = targetId === "latestNews" ? "news" : "articles";
+    const date = item.publishedAt && item.publishedAt.toDate ? item.publishedAt.toDate().toLocaleDateString("hi-IN") : "India Article";
+    const photo = item.imageUrl ? '<img src="' + safeText(item.imageUrl) + '" alt="' + safeText(item.imageCaption || item.title) + '" style="width:100%;height:100%;object-fit:cover">' : 'INDIA ARTICLE';
+    return '<article class="story"><a href="article.html?kind=' + kind + '&id=' + encodeURIComponent(item.id) + '"><div class="thumb">' + photo + '</div><div class="storybody"><span class="category">' + safeText(item.category || "समाचार") + '</span><h3>' + safeText(item.title) + '</h3><p>' + safeText(item.summary || "") + '</p><div class="meta">' + safeText(date) + ' · पूरा पढ़ें →</div></div></a></article>';
+  }).join("");
 }
 async function loadPublicCollection(name, targetId, emptyText) {
   const target = document.getElementById(targetId);
