@@ -53,7 +53,8 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();showStatus
 $("logoutBtn").addEventListener("click",()=>auth.signOut());
 function resetForm() {editing=null;currentImageUrl="";currentImageData="";$("contentForm").reset();$("imagePreview").textContent="फोटो चुनने पर Preview यहाँ दिखेगा।";$("formHeading").textContent="नई सामग्री जोड़ें";$("saveBtn").textContent="Save करें";showStatus("saveStatus","");}
 $("cancelEdit").addEventListener("click",resetForm);
-let currentImageUrl = "";\nlet currentImageData = "";
+let currentImageUrl = "";
+let currentImageData = "";
 $("imageFile").addEventListener("change",()=>{
  const file=$("imageFile").files[0];const box=$("imagePreview");
  if(!file){box.textContent=currentImageUrl?"मौजूदा फोटो सुरक्षित है।":"फोटो चुना नहीं गया।";return;}
