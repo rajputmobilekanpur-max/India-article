@@ -3,7 +3,13 @@
 <!-- Google Analytics: India Article -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NEG1BXG908"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-NEG1BXG908');</script>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10233f"><title>खबर पढ़ें | India Article</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10233f">
+<meta name="description" content="India Article पर देश, समाज, शिक्षा, रोजगार, किसान और व्यापार से जुड़े समाचार और विशेष लेख पढ़ें।">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:site_name" content="India Article">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<title>खबर और विशेष लेख | India Article</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#172235;font-family:system-ui,-apple-system,"Noto Sans Devanagari",Arial,sans-serif;line-height:1.75}.top{background:#10233f;color:white;padding:18px 0}.wrap{width:min(900px,calc(100% - 28px));margin:auto}.brand{font-weight:850;font-size:23px}.brand small{display:block;font-size:12px;color:#d6e0ed;font-weight:400}.back{display:inline-block;margin:20px 0;color:#a9541b;font-weight:700;text-decoration:none}.paper{background:#fff;border:1px solid #e4eaf1;border-radius:16px;padding:clamp(18px,4vw,38px);margin-bottom:35px}.category{color:#b65d1b;font-size:13px;font-weight:800}.title{font-size:clamp(27px,5vw,40px);line-height:1.3;color:#10233f;margin:10px 0}.meta{color:#7a8798;font-size:13px}.cover{width:100%;max-height:480px;object-fit:cover;border-radius:12px;margin:22px 0 5px}.caption{font-size:12px;color:#778397;margin:0 0 20px}.summary{font-size:18px;color:#4b5b70;font-weight:600;border-left:4px solid #ed8b32;padding-left:14px;margin:22px 0}.body{white-space:pre-wrap;font-size:17px;line-height:1.95;overflow-wrap:anywhere}.share{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}.share a{background:#10233f;color:white;padding:10px 15px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:700}.share a.whatsapp{background:#168451}.error{padding:25px;text-align:center;color:#6b7788;background:#fff;border-radius:12px}
 </style>
@@ -21,7 +27,22 @@ const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 if(!["news","articles"].includes(kind)||!id){root.innerHTML='<div class="error">यह लिंक सही नहीं है।</div>';return;}
 try{const doc=await db.collection(kind).doc(id).get();if(!doc.exists||doc.data().status!=="published"){root.innerHTML='<div class="error">यह सामग्री उपलब्ध नहीं है।</div>';return;}
 const v=doc.data(),date=v.publishedAt&&v.publishedAt.toDate?v.publishedAt.toDate().toLocaleDateString("hi-IN",{day:"numeric",month:"long",year:"numeric"}):"India Article";
-document.title=esc(v.title)+" | India Article";
+document.title=String(v.title||"खबर")+" | India Article";
+const cleanDescription=String(v.summary||v.body||"India Article पर पढ़ें।").replace(/\s+/g," ").trim().slice(0,155);
+const canonicalUrl=location.origin+location.pathname+location.search;
+function setMeta(key,value,property=false){let el=document.head.querySelector('meta['+(property?'property':'name')+'="'+key+'"]');if(!el){el=document.createElement("meta");el.setAttribute(property?'property':'name',key);document.head.appendChild(el);}el.setAttribute("content",value);}
+setMeta("description",cleanDescription);
+setMeta("og:title",String(v.title||"खबर")+" | India Article",true);
+setMeta("og:description",cleanDescription,true);
+setMeta("og:url",canonicalUrl,true);
+setMeta("og:type","article",true);
+setMeta("twitter:title",String(v.title||"खबर")+" | India Article");
+setMeta("twitter:description",cleanDescription);
+if(v.imageUrl){setMeta("og:image",v.imageUrl,true);setMeta("twitter:image",v.imageUrl);}
+let canonical=document.head.querySelector('link[rel="canonical"]');if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}canonical.href=canonicalUrl;
+const articleSchema={"@context":"https://schema.org","@type":kind==="news"?"NewsArticle":"Article","headline":String(v.title||""),"description":cleanDescription,"datePublished":v.publishedAt&&v.publishedAt.toDate?v.publishedAt.toDate().toISOString():undefined,"author":{"@type":"Organization","name":"India Article"},"publisher":{"@type":"Organization","name":"India Article"},"mainEntityOfPage":canonicalUrl,"inLanguage":"hi-IN"};
+if(v.imageUrl)articleSchema.image=[v.imageUrl];
+const schemaTag=document.createElement("script");schemaTag.type="application/ld+json";schemaTag.textContent=JSON.stringify(articleSchema);document.head.appendChild(schemaTag);
 const shareUrl=location.href,shareText=encodeURIComponent(v.title+" — "+shareUrl);
 root.innerHTML='<div class="category">'+esc(v.category||"समाचार")+'</div><h1 class="title">'+esc(v.title)+'</h1><div class="meta">India Article · '+esc(date)+'</div>'+((v.imageData||v.imageUrl)?'<img class="cover" src="'+esc(v.imageData||v.imageUrl)+'" alt="'+esc(v.imageCaption||v.title)+'">':'')+(v.imageCaption?'<p class="caption">'+esc(v.imageCaption)+'</p>':'')+(v.summary?'<p class="summary">'+esc(v.summary)+'</p>':'')+'<div class="body">'+(String(v.body||"").split(/\\n\\s*\\n/).filter(p=>p.trim()).map((p,i)=>'<p>'+esc(p).replace(/\\n/g,'<br>')+'</p>'+(i===0?'<div class="in-article-ad" style="margin:28px 0;padding:14px 0;text-align:center"><ins class="adsbygoogle" style="display:block;text-align:center" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="ca-pub-7130432454387410" data-ad-slot="8873468211"></ins></div>':'' )).join('')+'</div><div class="share"><a class="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text='+shareText+'">WhatsApp पर शेयर करें</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shareUrl)+'">Facebook पर शेयर करें</a></div>';
 (adsbygoogle = window.adsbygoogle || []).push({});
