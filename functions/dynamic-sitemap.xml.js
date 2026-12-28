@@ -65,7 +65,7 @@ export async function onRequestGet() {
     for (const [kind, docs] of [["news", news], ["articles", articles]]) {
       for (const doc of docs) {
         const id = doc.name.split("/").pop();
-        const loc = BASE + "article.html?kind=" + kind + "&id=" + encodeURIComponent(id);
+        const loc = BASE + "story/" + kind + "/" + encodeURIComponent(id);
         urls.push({
           loc,
           priority: kind === "news" ? "0.8" : "0.7",
