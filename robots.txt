@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://india-article.pages.dev/sitemap.xml
+Sitemap: https://india-article.pages.dev/dynamic-sitemap.xml
