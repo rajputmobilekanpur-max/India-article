@@ -86,6 +86,7 @@ ${image ? '<meta property="og:image" content="' + esc(image) + '"><meta name="tw
 <meta name="twitter:description" content="${esc(description)}">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,"\\u003c")}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-NEG1BXG908"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7130432454387410" crossorigin="anonymous"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-NEG1BXG908');</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#172235;font-family:system-ui,-apple-system,"Noto Sans Devanagari",Arial,sans-serif;line-height:1.8}
