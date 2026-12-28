@@ -5,7 +5,11 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-NEG1BXG908');</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10233f">
 <meta name="description" content="India Article पर देश, समाज, शिक्षा, रोजगार, किसान और व्यापार से जुड़े समाचार और विशेष लेख पढ़ें।">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<meta name="author" content="India Article">
+<meta property="og:locale" content="hi_IN">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <meta property="og:site_name" content="India Article">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,19 +32,22 @@ if(!["news","articles"].includes(kind)||!id){root.innerHTML='<div class="error">
 try{const doc=await db.collection(kind).doc(id).get();if(!doc.exists||doc.data().status!=="published"){root.innerHTML='<div class="error">यह सामग्री उपलब्ध नहीं है।</div>';return;}
 const v=doc.data(),date=v.publishedAt&&v.publishedAt.toDate?v.publishedAt.toDate().toLocaleDateString("hi-IN",{day:"numeric",month:"long",year:"numeric"}):"India Article";
 document.title=String(v.title||"खबर")+" | India Article";
-const cleanDescription=String(v.summary||v.body||"India Article पर पढ़ें।").replace(/\s+/g," ").trim().slice(0,155);
-const canonicalUrl=location.origin+location.pathname+location.search;
+const cleanDescription=String(v.summary||v.body||"India Article पर पढ़ें।").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,160);
+const canonicalParams=new URLSearchParams();canonicalParams.set("kind",kind);canonicalParams.set("id",id);const canonicalUrl=location.origin+location.pathname+"?"+canonicalParams.toString();
 function setMeta(key,value,property=false){let el=document.head.querySelector('meta['+(property?'property':'name')+'="'+key+'"]');if(!el){el=document.createElement("meta");el.setAttribute(property?'property':'name',key);document.head.appendChild(el);}el.setAttribute("content",value);}
 setMeta("description",cleanDescription);
 setMeta("og:title",String(v.title||"खबर")+" | India Article",true);
 setMeta("og:description",cleanDescription,true);
 setMeta("og:url",canonicalUrl,true);
-setMeta("og:type","article",true);
+setMeta("og:type",kind==="news"?"article":"article",true);
+setMeta("og:locale","hi_IN",true);
+setMeta("og:site_name","India Article",true);
+setMeta("twitter:card","summary_large_image");
 setMeta("twitter:title",String(v.title||"खबर")+" | India Article");
 setMeta("twitter:description",cleanDescription);
 if(v.imageUrl){setMeta("og:image",v.imageUrl,true);setMeta("twitter:image",v.imageUrl);}
 let canonical=document.head.querySelector('link[rel="canonical"]');if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}canonical.href=canonicalUrl;
-const articleSchema={"@context":"https://schema.org","@type":kind==="news"?"NewsArticle":"Article","headline":String(v.title||""),"description":cleanDescription,"datePublished":v.publishedAt&&v.publishedAt.toDate?v.publishedAt.toDate().toISOString():undefined,"author":{"@type":"Organization","name":"India Article"},"publisher":{"@type":"Organization","name":"India Article"},"mainEntityOfPage":canonicalUrl,"inLanguage":"hi-IN"};
+const articleSchema={"@context":"https://schema.org","@type":kind==="news"?"NewsArticle":"Article","headline":String(v.title||""),"description":cleanDescription,"datePublished":v.publishedAt&&v.publishedAt.toDate?v.publishedAt.toDate().toISOString():undefined,"dateModified":v.updatedAt&&v.updatedAt.toDate?v.updatedAt.toDate().toISOString():(v.publishedAt&&v.publishedAt.toDate?v.publishedAt.toDate().toISOString():undefined),"articleSection":String(v.category|| (kind==="news"?"समाचार":"विशेष लेख")),"keywords":[String(v.category||""),"India Article","हिंदी समाचार"].filter(Boolean),"wordCount":String(v.body||"").trim().split(/\s+/).filter(Boolean).length,"isAccessibleForFree":true,"author":{"@type":"Organization","name":"India Article"},"publisher":{"@type":"Organization","name":"India Article"},"mainEntityOfPage":{"@type":"WebPage","@id":canonicalUrl},"inLanguage":"hi-IN"};
 if(v.imageUrl)articleSchema.image=[v.imageUrl];
 const schemaTag=document.createElement("script");schemaTag.type="application/ld+json";schemaTag.textContent=JSON.stringify(articleSchema);document.head.appendChild(schemaTag);
 const shareUrl=location.href,shareText=encodeURIComponent(v.title+" — "+shareUrl);
