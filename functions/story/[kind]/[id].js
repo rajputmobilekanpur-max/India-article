@@ -55,6 +55,7 @@ export async function onRequestGet({ params }) {
     const published = item.publishedAt || doc.createTime || "";
     const modified = item.updatedAt || published;
     const category = String(item.category || (kind === "news" ? "समाचार" : "विशेष लेख"));
+    const keywords = Array.isArray(item.keywords) ? item.keywords.filter(Boolean).join(", ") : String(item.keywords || "");
     const schema = {
       "@context":"https://schema.org",
       "@type":kind === "news" ? "NewsArticle" : "Article",
@@ -63,6 +64,7 @@ export async function onRequestGet({ params }) {
       "datePublished":published || undefined,
       "dateModified":modified || undefined,
       "articleSection":category,
+      "keywords":keywords || undefined,
       "inLanguage":"hi-IN",
       "isAccessibleForFree":true,
       "author":{"@type":"Organization","name":"India Article"},
@@ -76,6 +78,7 @@ export async function onRequestGet({ params }) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | India Article</title>
 <meta name="description" content="${esc(description)}">
+<meta name="keywords" content="${esc(keywords)}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <link rel="canonical" href="${esc(canonical)}">
 <meta property="og:locale" content="hi_IN"><meta property="og:site_name" content="India Article">
