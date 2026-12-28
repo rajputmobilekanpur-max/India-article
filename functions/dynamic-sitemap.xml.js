@@ -7,9 +7,6 @@ function xmlEscape(value) {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;"
   }[c]));
 }
-function published(doc) {
-  return doc.fields && doc.fields.status && doc.fields.status.stringValue === "published";
-}
 function dateValue(doc) {
   const f = doc.fields || {};
   const raw = (f.publishedAt && f.publishedAt.timestampValue) ||
@@ -20,24 +17,44 @@ function dateValue(doc) {
   return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
 }
 async function readCollection(name) {
-  const found = [];
-  let token = "";
-  do {
-    const url = new URL("https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents/" + name);
-    url.searchParams.set("pageSize", "1000");
-    url.searchParams.set("key", API_KEY);
-    if (token) url.searchParams.set("pageToken", token);
-    const response = await fetch(url.toString(), { headers: { "Accept": "application/json" } });
-    if (!response.ok) throw new Error("Firestore " + name + " returned " + response.status);
-    const data = await response.json();
-    for (const doc of (data.documents || [])) if (published(doc)) found.push(doc);
-    token = data.nextPageToken || "";
-  } while (token);
-  return found;
+  const url = new URL(
+    "https://firestore.googleapis.com/v1/projects/" + PROJECT +
+    "/databases/(default)/documents:runQuery"
+  );
+  url.searchParams.set("key", API_KEY);
+  const response = await fetch(url.toString(), {
+    method: "POST",
+    headers: {
+      "Accept": "application/json",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      structuredQuery: {
+        from: [{ collectionId: name }],
+        where: {
+          fieldFilter: {
+            field: { fieldPath: "status" },
+            op: "EQUAL",
+            value: { stringValue: "published" }
+          }
+        },
+        limit: 1000
+      }
+    })
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error("Firestore " + name + " returned " + response.status + (detail ? ": " + detail.slice(0, 250) : ""));
+  }
+  const rows = await response.json();
+  return rows.filter(row => row.document).map(row => row.document);
 }
 export async function onRequestGet() {
   try {
-    const [news, articles] = await Promise.all([readCollection("news"), readCollection("articles")]);
+    const [news, articles] = await Promise.all([
+      readCollection("news"),
+      readCollection("articles")
+    ]);
     const urls = [
       { loc: BASE, priority: "1.0", freq: "daily" },
       { loc: BASE + "about.html", priority: "0.5", freq: "monthly" },
@@ -49,7 +66,12 @@ export async function onRequestGet() {
       for (const doc of docs) {
         const id = doc.name.split("/").pop();
         const loc = BASE + "article.html?kind=" + kind + "&id=" + encodeURIComponent(id);
-        urls.push({ loc, priority: kind === "news" ? "0.8" : "0.7", freq: "monthly", lastmod: dateValue(doc) });
+        urls.push({
+          loc,
+          priority: kind === "news" ? "0.8" : "0.7",
+          freq: "monthly",
+          lastmod: dateValue(doc)
+        });
       }
     }
     const body = '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -58,13 +80,19 @@ export async function onRequestGet() {
         (u.lastmod ? '<lastmod>' + u.lastmod + '</lastmod>' : '') +
         '<changefreq>' + u.freq + '</changefreq><priority>' + u.priority + '</priority></url>').join("\n") +
       '\n</urlset>';
-    return new Response(body, { headers: {
-      "content-type": "application/xml; charset=utf-8",
-      "cache-control": "public, max-age=300, s-maxage=300"
-    }});
+    return new Response(body, {
+      headers: {
+        "content-type": "application/xml; charset=utf-8",
+        "cache-control": "public, max-age=300, s-maxage=300"
+      }
+    });
   } catch (error) {
     return new Response("Sitemap temporarily unavailable: " + error.message, {
-      status: 503, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+      status: 503,
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "no-store"
+      }
     });
   }
 }
