@@ -42,12 +42,12 @@
 <div class="leadgrid"><article class="lead"><div class="leadcontent"><span class="pill">INDIA ARTICLE</span><h2>हर खबर के पीछे की बात समझिए।</h2><p>देश, समाज, शिक्षा, व्यापार और तकनीक से जुड़ी जानकारी — एक साफ़, सरल और व्यवस्थित मंच पर।</p></div></article><div class="leadside"><article class="sidecard"><div><span class="category">ताज़ा खबरें</span><h3>देश और राज्यों से जुड़ी अहम अपडेट</h3><p>महत्वपूर्ण समाचारों के लिए अलग सेक्शन।</p></div><span class="meta">NEWS DESK · INDIA ARTICLE</span></article><article class="sidecard"><div><span class="category">विशेष लेख</span><h3>जानकारी, विश्लेषण और उपयोगी विचार</h3><p>विस्तार से पढ़ें, बेहतर समझें।</p></div><span class="meta">ARTICLE DESK · INDIA ARTICLE</span></article></div></div></section>
 <div class="adspace">ADVERTISEMENT SPACE · 01</div>
 <section id="latest" class="section"><div class="sectionhead"><h2>ताज़ा खबरें</h2><a href="#latest">सभी खबरें →</a></div><div id="latestNews" class="grid"><div class="empty">खबरें लोड हो रही हैं…</div></div></section>
-<section id="national" class="section"><div class="sectionhead"><h2>देश की खबरें</h2><a href="#national">और पढ़ें →</a></div><div class="grid"><article class="story"><div class="thumb">मुख्य समाचार फोटो</div><div class="storybody"><span class="category">देश</span><h3>राष्ट्रीय खबरों का सेक्शन</h3><p>यहाँ प्रकाशित राष्ट्रीय समाचार दिखाई देंगे।</p><div class="meta">प्रकाशित खबरें जल्द</div></div></article><article class="story" id="states"><div class="thumb">राज्य समाचार फोटो</div><div class="storybody"><span class="category">राज्य</span><h3>राज्यों से जुड़ी खबरें</h3><p>अलग-अलग राज्यों की महत्वपूर्ण अपडेट।</p><div class="meta">प्रकाशित खबरें जल्द</div></div></article><article class="story" id="education"><div class="thumb">शिक्षा समाचार फोटो</div><div class="storybody"><span class="category">शिक्षा</span><h3>शिक्षा और रोजगार</h3><p>परीक्षा, परिणाम, योजनाएँ और करियर जानकारी।</p><div class="meta">प्रकाशित खबरें जल्द</div></div></article></div></section>
+<section id="national" class="section"><div class="sectionhead"><h2>देश की खबरें</h2><a href="#national">और पढ़ें →</a></div><div class="grid"><div id="nationalStories" class="empty">देश की खबरें लोड हो रही हैं…</div><div id="statesStories" class="empty">राज्य की खबरें लोड हो रही हैं…</div><div id="educationStories" class="empty">शिक्षा और रोजगार की सामग्री लोड हो रही है…</div></div></section>
 <div class="adspace">ADVERTISEMENT SPACE · 02</div>
 <section id="articles" class="section"><div class="columns"><div class="listbox"><div class="sectionhead"><h2>विशेष लेख</h2><a href="#articles">सभी लेख →</a></div><div id="latestArticles" class="grid"><div class="empty">लेख लोड हो रहे हैं…</div></div></div><aside class="opinionbox"><span class="pill">INDIA ARTICLE</span><h3>खबरें भी, विचार भी।</h3><p>तथ्यपरक जानकारी और विचारपूर्ण लेखों के लिए हमारा विशेष सेक्शन।</p><a href="#articles">विशेष लेख देखें →</a></aside></div></section>
-<section class="section" id="business"><div class="sectionhead"><h2>व्यापार और अर्थव्यवस्था</h2><a href="#business">और पढ़ें →</a></div><div class="empty">व्यापार से जुड़ी खबरें यहाँ प्रकाशित होंगी।</div></section>
+<section class="section" id="business"><div class="sectionhead"><h2>व्यापार और अर्थव्यवस्था</h2><a href="#business">और पढ़ें →</a></div><div id="businessStories" class="grid"><div class="empty">व्यापार की सामग्री लोड हो रही है…</div></div></section>
 <div class="adspace">ADVERTISEMENT SPACE · 03</div>
-<section class="section" id="technology"><div class="sectionhead"><h2>तकनीक और डिजिटल दुनिया</h2><a href="#technology">और पढ़ें →</a></div><div class="empty">तकनीक से जुड़े लेख और खबरें यहाँ प्रकाशित होंगे।</div></section>
+<section class="section" id="technology"><div class="sectionhead"><h2>तकनीक और डिजिटल दुनिया</h2><a href="#technology">और पढ़ें →</a></div><div id="technologyStories" class="grid"><div class="empty">तकनीक की सामग्री लोड हो रही है…</div></div></section>
 <div class="adspace">ADVERTISEMENT SPACE · 04</div>
 </main>
 <footer class="footer"><div class="wrap footerrow"><div><strong>INDIA ARTICLE</strong><p>खबरें भी, विचार भी, हर आवाज़ को मंच।</p><p>© <span id="year"></span> India Article. सर्वाधिकार सुरक्षित।</p></div><div class="footerlinks"><a href="#home">होम</a><a href="about.html">हमारे बारे में</a><a href="contact.html">संपर्क</a><a href="privacy.html">गोपनीयता नीति</a><a href="terms.html">नियम व शर्तें</a></div></div></footer>
@@ -76,7 +76,7 @@ function renderPublicItems(items, targetId, emptyText) {
     const kind = targetId === "latestNews" ? "news" : "articles";
     const date = item.publishedAt && item.publishedAt.toDate ? item.publishedAt.toDate().toLocaleDateString("hi-IN") : "India Article";
     const photo = (item.imageData || item.imageUrl) ? '<img src="' + safeText(item.imageData || item.imageUrl) + '" alt="' + safeText(item.imageCaption || item.title) + '" style="width:100%;height:100%;object-fit:cover">' : 'INDIA ARTICLE';
-    return '<article class="story"><a href="article.html?kind=' + kind + '&id=' + encodeURIComponent(item.id) + '"><div class="thumb">' + photo + '</div><div class="storybody"><span class="category">' + safeText(item.category || "समाचार") + '</span><h3>' + safeText(item.title) + '</h3><p>' + safeText(item.summary || "") + '</p><div class="meta">' + safeText(date) + ' · पूरा पढ़ें →</div></div></a></article>';
+    return '<article class="story"><a href="story/' + kind + '/' + encodeURIComponent(item.id) + '"><div class="thumb">' + photo + '</div><div class="storybody"><span class="category">' + safeText(item.category || "समाचार") + '</span><h3>' + safeText(item.title) + '</h3><p>' + safeText(item.summary || "") + '</p><div class="meta">' + safeText(date) + ' · पूरा पढ़ें →</div></div></a></article>';
   }).join("");
 }
 async function loadPublicCollection(name, targetId, emptyText) {
@@ -96,6 +96,52 @@ async function loadPublicCollection(name, targetId, emptyText) {
   }
 }
 loadPublicCollection("news","latestNews","अभी कोई खबर प्रकाशित नहीं हुई है।");
+
 loadPublicCollection("articles","latestArticles","अभी कोई लेख प्रकाशित नहीं हुआ है।");
+async function loadCategorySections() {
+  const groups = [
+    {id:"nationalStories", keys:["देश","राष्ट्रीय","national"]},
+    {id:"statesStories", keys:["राज्य","प्रदेश","state"]},
+    {id:"educationStories", keys:["शिक्षा","रोजगार","education","career"]},
+    {id:"businessStories", keys:["व्यापार","अर्थव्यवस्था","बिजनेस","business","economy"]},
+    {id:"technologyStories", keys:["तकनीक","टेक्नोलॉजी","डिजिटल","technology","tech"]}
+  ];
+  try {
+    const [newsSnap, articleSnap] = await Promise.all([
+      articleDb.collection("news").where("status","==","published").get(),
+      articleDb.collection("articles").where("status","==","published").get()
+    ]);
+    const all = [
+      ...newsSnap.docs.map(doc => ({id:doc.id,kind:"news",...doc.data()})),
+      ...articleSnap.docs.map(doc => ({id:doc.id,kind:"articles",...doc.data()}))
+    ];
+    all.sort((a,b) => (b.publishedAt && b.publishedAt.toMillis ? b.publishedAt.toMillis() : 0) - (a.publishedAt && a.publishedAt.toMillis ? a.publishedAt.toMillis() : 0));
+    groups.forEach(group => {
+      const target = document.getElementById(group.id);
+      if (!target) return;
+      const matches = all.filter(item => {
+        const category = String(item.category || "").toLowerCase();
+        return group.keys.some(key => category.includes(key.toLowerCase()));
+      }).slice(0,3);
+      if (!matches.length) {
+        target.className = "empty";
+        target.textContent = "इस श्रेणी में अभी कोई सामग्री प्रकाशित नहीं हुई है।";
+        return;
+      }
+      target.className = "grid";
+      target.innerHTML = matches.map(item => {
+        const url = "/story/" + item.kind + "/" + encodeURIComponent(item.id);
+        const image = item.imageData || item.imageUrl;
+        const photo = image ? '<img loading="lazy" src="' + safeText(image) + '" alt="' + safeText(item.imageCaption || item.title) + '" style="width:100%;height:100%;object-fit:cover">' : "INDIA ARTICLE";
+        const summary = safeText(item.summary || "");
+        return '<article class="story"><a href="' + url + '"><div class="thumb">' + photo + '</div><div class="storybody"><span class="category">' + safeText(item.category || "समाचार") + '</span><h3>' + safeText(item.title || "") + '</h3><p>' + summary + '</p><div class="meta">पूरा पढ़ें →</div></div></a></article>';
+      }).join("");
+    });
+  } catch (error) {
+    groups.forEach(group => { const target=document.getElementById(group.id); if(target){target.className="empty";target.textContent="सामग्री अभी लोड नहीं हो सकी।";} });
+    console.error("India Article category sections failed:", error);
+  }
+}
+loadCategorySections();
 </script>
 </body></html>
